@@ -30,7 +30,7 @@ function mustExist(file) {
 
 // 1. Archivos esenciales
 const essential = [
-    'index.html', 'tailwind.css', 'style.css', 'manifest.json', 'sw.js', 'icon.svg', 'og-image.png',
+    'index.html', 'tailwind.css', 'style.css', 'manifest.json', 'sw.js', 'icon.svg', 'og-image.png', 'navidad.mp3',
     'js/utils.js', 'js/audio.js', 'js/fx.js', 'js/clock.js', 'js/scene3d.js',
     'js/movie.js', 'js/transitions.js', 'js/gift.js', 'js/main.js'
 ];

@@ -1,125 +1,71 @@
 /* ==========================================================================
-    2. MÚSICA NAVIDEÑA POLIFÓNICA Y EFECTOS SONOROS (Tone.js)
+    2. MÚSICA DE FONDO EN MP3 Y EFECTOS SONOROS DE FUEGOS ARTIFICIALES (Tone.js)
     ========================================================================== */
 const musicBtn = document.getElementById('musicBtn');
 const musicIcon = document.getElementById('musicIcon');
 const musicLabel = document.getElementById('musicLabel');
 
+const MUSIC_VOLUME = 1;
 let audioReady = false;
 let isMusicPlaying = false;
-let musicInterval = null;
-let musicStep = 0;
 
-let melodySynth = null;
-let chordSynth = null;
-let sleighBellSynth = null;
+let bgMusic = null;
+let bgMusicFadeTimer = null;
+
+// Tone.js se usa solo para los sonidos de explosiones y notas mágicas
 let fxSynth = null;
 let explosionVoices = [];
 let explosionVoiceIndex = 0;
 const EXPLOSION_VOICE_COUNT = 4;
 
-// Popurrí de villancicos: Jingle Bells + We Wish You a Merry Christmas
-const christmasScore = [
-    // Jingle Bells
-    { note: 'E5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '4n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: null, dur: '8n', chord: null, bell: false },
+function ensureBackgroundMusic() {
+    if (bgMusic) return bgMusic;
+    const el = document.getElementById('bgMusic');
+    if (!el) return null;
+    bgMusic = el;
+    bgMusic.loop = true;
+    bgMusic.preload = 'auto';
+    return bgMusic;
+}
 
-    { note: 'E5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '4n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: null, dur: '8n', chord: null, bell: false },
+function fadeBackgroundVolume(target, duration = 700) {
+    const audio = ensureBackgroundMusic();
+    if (!audio) return;
+    if (bgMusicFadeTimer) clearInterval(bgMusicFadeTimer);
+    const start = audio.volume;
+    const startTime = performance.now();
+    bgMusicFadeTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - startTime) / duration);
+        audio.volume = Math.max(0, Math.min(1, start + (target - start) * t));
+        if (t >= 1) {
+            clearInterval(bgMusicFadeTimer);
+            bgMusicFadeTimer = null;
+        }
+    }, 40);
+}
 
-    { note: 'E5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'G5', dur: '8n', chord: null, bell: false },
-    { note: 'C5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'D5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '2n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: null, dur: '4n', chord: null, bell: false },
-
-    { note: 'F5', dur: '8n', chord: ['F3', 'A3', 'C4'], bell: true },
-    { note: 'F5', dur: '8n', chord: null, bell: false },
-    { note: 'F5', dur: '8n', chord: ['F3', 'A3', 'C4'], bell: true },
-    { note: 'F5', dur: '8n', chord: null, bell: false },
-    { note: 'F5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-
-    { note: 'E5', dur: '8n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'D5', dur: '8n', chord: null, bell: false },
-    { note: 'D5', dur: '8n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'D5', dur: '4n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'G5', dur: '4n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: null, dur: '4n', chord: null, bell: false },
-
-    // We Wish You a Merry Christmas
-    { note: 'G4', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'C5', dur: '8n', chord: null, bell: false },
-    { note: 'C5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'D5', dur: '8n', chord: null, bell: false },
-    { note: 'C5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'B4', dur: '8n', chord: null, bell: false },
-    { note: 'A4', dur: '4n', chord: ['F3', 'A3', 'C4'], bell: true },
-    { note: 'A4', dur: '4n', chord: null, bell: false },
-
-    { note: 'A4', dur: '8n', chord: ['D4', 'F4', 'A4'], bell: true },
-    { note: 'D5', dur: '8n', chord: null, bell: false },
-    { note: 'D5', dur: '8n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'D5', dur: '8n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'C5', dur: '8n', chord: null, bell: false },
-    { note: 'B4', dur: '4n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'G4', dur: '4n', chord: null, bell: false },
-
-    { note: 'G4', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'E5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '8n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: 'F5', dur: '8n', chord: null, bell: false },
-    { note: 'E5', dur: '8n', chord: ['A3', 'C4', 'E4'], bell: true },
-    { note: 'D5', dur: '8n', chord: null, bell: false },
-    { note: 'C5', dur: '4n', chord: ['F3', 'A3', 'C4'], bell: true },
-    { note: 'A4', dur: '4n', chord: ['G3', 'B3', 'D4'], bell: true },
-    { note: 'G4', dur: '8n', chord: null, bell: false },
-    { note: 'G4', dur: '8n', chord: null, bell: false },
-    { note: 'A4', dur: '8n', chord: ['F3', 'A3', 'C4'], bell: true },
-    { note: 'D5', dur: '8n', chord: ['G3', 'B3', 'D4'], bell: false },
-    { note: 'B4', dur: '8n', chord: null, bell: true },
-    { note: 'C5', dur: '2n', chord: ['C4', 'E4', 'G4'], bell: true },
-    { note: null, dur: '4n', chord: null, bell: false }
-];
+/**
+ * Desbloquea el audio de fondo dentro del gesto del usuario (necesario en móviles),
+ * reproduciéndolo en silencio hasta que termine la secuencia de fuegos artificiales.
+ */
+function unlockBackgroundMusic() {
+    const audio = ensureBackgroundMusic();
+    if (!audio) return;
+    try {
+        audio.currentTime = 0;
+        audio.volume = 0;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+}
 
 async function initAudio() {
     if (audioReady) return true;
     try {
         if (typeof Tone === 'undefined') return false;
         await Tone.start();
+
         const reverb = new Tone.Reverb({ decay: 2.4, wet: 0.35 }).toDestination();
-
-        melodySynth = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'triangle' },
-            envelope: { attack: 0.02, decay: 0.25, sustain: 0.2, release: 0.7 }
-        }).connect(reverb);
-        melodySynth.volume.value = -10;
-
-        chordSynth = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'sine' },
-            envelope: { attack: 0.08, decay: 0.4, sustain: 0.35, release: 1.1 }
-        }).connect(reverb);
-        chordSynth.volume.value = -20;
-
-        sleighBellSynth = new Tone.MetalSynth({
-            frequency: 900,
-            envelope: { attack: 0.002, decay: 0.09, release: 0.06 },
-            harmonicity: 5.1,
-            modulationIndex: 28,
-            resonance: 3500,
-            octaves: 1.2
-        }).toDestination();
-        sleighBellSynth.volume.value = -28;
-
         fxSynth = new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: 'sine' },
             envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.6 }
@@ -161,40 +107,54 @@ async function initAudio() {
     }
 }
 
+/**
+ * Inicia la música navideña de fondo (archivo navidad.mp3 en bucle con fundido suave).
+ */
 async function startChristmasMusic() {
-    const ok = await initAudio();
-    if (!ok || isMusicPlaying) return false;
+    const audio = ensureBackgroundMusic();
+    if (!audio) return false;
+    if (isMusicPlaying) return true;
+
     isMusicPlaying = true;
     storageSet('navidad_music', 'on');
     musicIcon.textContent = '🔊';
     musicLabel.textContent = 'Sonando';
 
-    if (musicInterval) clearInterval(musicInterval);
-    musicInterval = setInterval(() => {
-        if (!isMusicPlaying || !audioReady) return;
-        const step = christmasScore[musicStep % christmasScore.length];
-        musicStep++;
-        try {
-            if (step.note && melodySynth) {
-                melodySynth.triggerAttackRelease(step.note, step.dur);
-            }
-            if (step.chord && chordSynth) {
-                chordSynth.triggerAttackRelease(step.chord, '2n');
-            }
-            if (step.bell && sleighBellSynth) {
-                sleighBellSynth.triggerAttackRelease('32n');
-            }
-        } catch (e) {}
-    }, 340);
-    return true;
+    try {
+        if (audio.paused) {
+            audio.currentTime = 0;
+            audio.volume = 0;
+            await audio.play();
+        } else {
+            // Ya venía reproduciéndose en silencio tras unlockBackgroundMusic()
+            try { audio.currentTime = 0; } catch (e) {}
+            audio.volume = 0;
+            if (audio.paused) await audio.play();
+        }
+        fadeBackgroundVolume(MUSIC_VOLUME, 700);
+        return true;
+    } catch (err) {
+        isMusicPlaying = false;
+        musicIcon.textContent = '🎵';
+        musicLabel.textContent = 'Música';
+        return false;
+    }
 }
 
 function stopChristmasMusic() {
     isMusicPlaying = false;
     storageSet('navidad_music', 'off');
-    if (musicInterval) {
-        clearInterval(musicInterval);
-        musicInterval = null;
+    if (bgMusicFadeTimer) {
+        clearInterval(bgMusicFadeTimer);
+        bgMusicFadeTimer = null;
+    }
+    const audio = ensureBackgroundMusic();
+    if (audio) {
+        try {
+            audio.pause();
+            audio.currentTime = 0;
+            audio.volume = 0;
+        } catch (e) {}
     }
     musicIcon.textContent = '🎵';
     musicLabel.textContent = 'Música';
@@ -206,7 +166,7 @@ async function toggleMusic() {
         showToast('🔇 Música pausada');
     } else {
         const started = await startChristmasMusic();
-        showToast(started ? '🎶 Música navideña activada' : 'No se pudo iniciar el audio');
+        showToast(started ? '🎶 Música navideña activada' : 'No se pudo iniciar la música');
     }
 }
 
@@ -249,4 +209,3 @@ function playStarExplosionSound() {
 }
 
 musicBtn.addEventListener('click', toggleMusic);
-

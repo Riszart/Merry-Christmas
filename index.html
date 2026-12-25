@@ -62,6 +62,9 @@
     <div id="lanternLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-30" aria-hidden="true"></div>
 
     <!-- Notificación flotante (sin alert ni confirm) -->
+    <!-- Música navideña de fondo (MP3 en bucle, controlada por JS) -->
+    <audio id="bgMusic" src="navidad.mp3" loop preload="auto" playsinline aria-hidden="true"></audio>
+
     <!-- Aviso si alguna librería CDN no se pudo cargar -->
     <div id="libWarning" role="alert"
          class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl bg-red-950/95 border border-red-400/50 text-red-100 text-xs sm:text-sm text-center max-w-[92vw] shadow-2xl">

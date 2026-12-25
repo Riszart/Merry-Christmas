@@ -10,6 +10,9 @@ startMovieBtn.addEventListener('click', async () => {
         stopChristmasMusic();
     }
 
+    // Desbloquear el MP3 de fondo en silencio dentro del gesto del usuario (clave en móviles)
+    unlockBackgroundMusic();
+
     // Preparar el audio (sin iniciar música) para los estruendos de los fuegos artificiales
     await initAudio();
 
@@ -24,7 +27,7 @@ startMovieBtn.addEventListener('click', async () => {
         onComplete: () => {
             introScene.classList.add('hidden');
             // Fase 1: espectáculo de fuegos artificiales (~15 s) con sonido de explosiones
-            startFireworkShow(15000, async () => {
+            startFireworkShow(10000, async () => {                          // tiempo de fuegos artificiales
                 // Fase 2: terminaron los fuegos -> recién empieza la música y la película del árbol
                 await startChristmasMusic();
                 movieScene.classList.remove('hidden');
@@ -41,6 +44,8 @@ replayMovieBtn.addEventListener('click', () => {
     if (typeof isMusicPlaying !== 'undefined' && isMusicPlaying) {
         stopChristmasMusic();
     }
+    // Desbloquear el MP3 de fondo en silencio durante los fuegos artificiales
+    unlockBackgroundMusic();
     // Fuegos artificiales y después música + árbol
     startFireworkShow(2200, async () => {
         await startChristmasMusic();
