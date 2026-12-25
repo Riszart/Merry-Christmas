@@ -36,7 +36,7 @@ function updateClock() {
     // Mostrar u ocultar el botón de simulación según la fecha real
     if (previewMidnightBtn) {
         const showPreview = isPreviewButtonAvailable(isRealChristmas);
-        previewMidnightBtn.style.display = showPreview ? '' : 'none';
+        // previewMidnightBtn.style.display = showPreview ? '' : 'none';
         if (!showPreview && simulateMidnight) {
             simulateMidnight = false;
             previewMidnightLabel.textContent = 'Simular 00:00';
