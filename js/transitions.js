@@ -27,7 +27,7 @@ startMovieBtn.addEventListener('click', async () => {
         onComplete: () => {
             introScene.classList.add('hidden');
             // Fase 1: espectáculo de fuegos artificiales (~15 s) con sonido de explosiones
-            startFireworkShow(10000, async () => {                          // tiempo de fuegos artificiales
+            startFireworkShow(8000, async () => {                          // tiempo de fuegos artificiales
                 // Fase 2: terminaron los fuegos -> recién empieza la música y la película del árbol
                 await startChristmasMusic();
                 movieScene.classList.remove('hidden');

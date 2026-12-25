@@ -36,14 +36,16 @@ function updateClock() {
 
     const isChristmasNow = simulateMidnight || isRealChristmas;
 
-    // El botón de inicio permanece deshabilitado en la URL base; solo se habilita
-    // cuando el enlace trae el parámetro ?nombre=... con un nombre real (o al simular medianoche en pruebas).
-    const movieUnlocked = simulateMidnight || hasNombreParam;
+    // El botón de inicio se desbloquea:
+    // - Durante la ventana navideña: desde las 00:00 del 25 de diciembre hasta el 00:00 del 1 de enero.
+    // - O antes, si el enlace trae un nombre real en ?nombre=... (o al simular medianoche en pruebas).
+    const isChristmasWindow = (now.getMonth() === 11 && now.getDate() >= 25);
+    const movieUnlocked = simulateMidnight || hasNombreParam || isChristmasWindow;
     if (startMovieBtn) {
         startMovieBtn.disabled = !movieUnlocked;
         startMovieBtn.title = movieUnlocked
             ? '¡Iniciar la experiencia navideña!'
-            : 'Disponible solo con un enlace personalizado (?nombre=...)';
+            : 'Disponible del 25 de diciembre al 1 de enero, o con un enlace personalizado (?nombre=...)';
     }
 
     // El botón de música solo aparece cuando el botón de inicio está habilitado

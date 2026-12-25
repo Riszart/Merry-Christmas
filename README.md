@@ -15,7 +15,7 @@ Es **HTML, CSS y JavaScript puro** (sin frameworks, sin build obligatorio ni bac
 - Reloj en tiempo real con fecha en español (`es-ES`) y **cuenta regresiva** hacia las `00:00` del 25 de diciembre (si ya pasó el 25, cuenta para el año siguiente).
 - Detección del **25 de diciembre / medianoche**: aparece el banner animado *«¡Feliz Navidad!»* con brillo y degradado animado.
 - Botón **«🕛 Simular 00:00»** visible antes del 25 de diciembre; desde las `00:00` del 25 y hasta acabar el año queda deshabilitado/oculto (ya es temporada navideña real).
-- Botón principal **«✨ Haga clic aquí»** para iniciar la experiencia: permanece **deshabilitado** (atenuado, sin animación y con cursor bloqueado) en la URL base, incluso en Navidad; solo se habilita al abrir un enlace personalizado con un nombre real en `?nombre=...` (ej. `?nombre=Riszart`; un `?nombre=` vacío no lo habilita), o al activar «Simular 00:00» en pruebas.
+- Botón principal **«✨ Haga clic aquí»** para iniciar la experiencia: se habilita automáticamente desde las **00:00 del 25 de diciembre hasta las 00:00 del 1 de enero**; fuera de esa ventana permanece deshabilitado salvo que se abra un enlace personalizado con un nombre real en `?nombre=...` (ej. `?nombre=Riszart`; un `?nombre=` vacío no lo habilita) o se active «Simular 00:00» en pruebas.
 
 ### 2. Película 3D cinematográfica
 Al cargar la página **no hay fuegos artificiales ni animación de la película**: toda la secuencia comienza únicamente cuando el usuario pulsa **«✨ Haga clic aquí»**.
