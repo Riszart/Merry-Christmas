@@ -11,36 +11,46 @@ const previewMidnightLabel = document.getElementById('previewMidnightLabel');
 const startMovieBtn = document.getElementById('startMovieBtn');
 
 let simulateMidnight = false;
-const previewAllowedByUrl = new URLSearchParams(window.location.search).get('preview') === '1';
-
-function isPreviewButtonAvailable(isRealChristmas) {
-    // Se muestra siempre que no sea Navidad, o si se fuerza con ?preview=1
-    return !isRealChristmas || previewAllowedByUrl;
-}
+const clockUrlParams = new URLSearchParams(window.location.search);
+// El botón de inicio solo se desbloquea cuando ?nombre= trae un nombre real (no vacío)
+const nombreUrlValue = (clockUrlParams.get('nombre') || '').trim();
+const hasNombreParam = nombreUrlValue.length > 0;
 
 function updateClock() {
     const now = new Date();
     const isRealChristmas = (now.getMonth() === 11 && now.getDate() === 25);
-    const isChristmasNow = simulateMidnight || isRealChristmas;
+    // Temporada navideña: desde las 00:00 del 25 de diciembre hasta acabar el año
+    const isChristmasSeason = (now.getMonth() === 11 && now.getDate() >= 25);
 
-    // El botón de inicio solo se habilita desde las 00:00 del 25 de diciembre
-    // (o al simular esa medianoche con el botón de vista previa).
-    const christmasReached = simulateMidnight || (now.getMonth() === 11 && now.getDate() >= 25);
-    if (startMovieBtn) {
-        startMovieBtn.disabled = !christmasReached;
-        startMovieBtn.title = christmasReached
-            ? '¡Iniciar la experiencia navideña!'
-            : 'Disponible a partir del 25 de diciembre a las 00:00';
-    }
-
-    // Mostrar u ocultar el botón de simulación según la fecha real
+    // El botón de simulación solo está disponible antes del 25 de diciembre a las 00:00.
+    // Durante la temporada (25 al 31 de diciembre) queda deshabilitado/oculto hasta acabar el año.
     if (previewMidnightBtn) {
-        const showPreview = isPreviewButtonAvailable(isRealChristmas);
-        // previewMidnightBtn.style.display = showPreview ? '' : 'none';
+        const showPreview = !isChristmasSeason;
+        previewMidnightBtn.style.display = showPreview ? '' : 'none';
+        previewMidnightBtn.disabled = !showPreview;
         if (!showPreview && simulateMidnight) {
             simulateMidnight = false;
             previewMidnightLabel.textContent = 'Simular 00:00';
         }
+    }
+
+    const isChristmasNow = simulateMidnight || isRealChristmas;
+
+    // El botón de inicio permanece deshabilitado en la URL base; solo se habilita
+    // cuando el enlace trae el parámetro ?nombre=... con un nombre real (o al simular medianoche en pruebas).
+    const movieUnlocked = simulateMidnight || hasNombreParam;
+    if (startMovieBtn) {
+        startMovieBtn.disabled = !movieUnlocked;
+        startMovieBtn.title = movieUnlocked
+            ? '¡Iniciar la experiencia navideña!'
+            : 'Disponible solo con un enlace personalizado (?nombre=...)';
+    }
+
+    // El botón de música solo aparece cuando el botón de inicio está habilitado
+    if (typeof musicBtn !== 'undefined' && musicBtn) {
+        musicBtn.style.display = movieUnlocked ? '' : 'none';
+        musicBtn.setAttribute('aria-hidden', movieUnlocked ? 'false' : 'true');
+        musicBtn.tabIndex = movieUnlocked ? 0 : -1;
     }
 
     if (simulateMidnight) {

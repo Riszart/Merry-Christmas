@@ -74,7 +74,7 @@
 
     <!-- Controles superiores discretos (Música y Simular 00:00) -->
     <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between gap-2 pointer-events-none">
-        <button id="musicBtn" type="button"
+        <button id="musicBtn" type="button" style="display: none;" aria-hidden="true" tabindex="-1"
                 class="pointer-events-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/65 hover:bg-slate-800/80 border border-white/15 text-xs sm:text-sm font-semibold text-amber-100 backdrop-blur-md shadow-lg min-h-[40px] transition cursor-pointer">
             <span id="musicIcon" aria-hidden="true">🎵</span>
             <span id="musicLabel">Música</span>
@@ -126,7 +126,7 @@
         <!-- Botón inferior "Haga clic aquí" -->
         <div class="disintegrate-target w-full flex flex-col items-center mt-6">
             <button id="startMovieBtn" type="button" disabled
-                    title="Disponible a partir del 25 de diciembre a las 00:00"
+                    title="Disponible solo con un enlace personalizado (?nombre=...)"
                     class="btn-magic px-8 py-4 rounded-full bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-2xl border border-yellow-100/60 min-h-[54px] cursor-pointer">
                 ✨ Haga clic aquí ✨
             </button>

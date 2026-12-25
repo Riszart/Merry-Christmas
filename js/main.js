@@ -94,6 +94,8 @@ window.addEventListener('load', function () {
             window.removeEventListener('pointerdown', resumeMusicOnGesture);
             window.removeEventListener('keydown', resumeMusicOnGesture);
             window.removeEventListener('touchstart', resumeMusicOnGesture);
+            // No iniciar música si el botón de inicio está deshabilitado (botón de música oculto)
+            if (startMovieBtn && startMovieBtn.disabled) return;
             await startChristmasMusic();
         };
         window.addEventListener('pointerdown', resumeMusicOnGesture, { passive: true });

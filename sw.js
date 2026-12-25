@@ -1,5 +1,5 @@
 /* Service Worker — caché offline básica para la experiencia navideña */
-const CACHE_NAME = 'navidad-v1';
+const CACHE_NAME = 'navidad-v4';
 const APP_SHELL = [
   './',
   './index.html',

@@ -14,8 +14,8 @@ Es **HTML, CSS y JavaScript puro** (sin frameworks, sin build obligatorio ni bac
 ### 1. Pantalla inicial — Reloj en vivo
 - Reloj en tiempo real con fecha en español (`es-ES`) y **cuenta regresiva** hacia las `00:00` del 25 de diciembre (si ya pasó el 25, cuenta para el año siguiente).
 - Detección del **25 de diciembre / medianoche**: aparece el banner animado *«¡Feliz Navidad!»* con brillo y degradado animado.
-- Botón **«🕛 Simular 00:00»** visible cuando no es Navidad (o siempre con `?preview=1`) para previsualizar el modo Navidad.
-- Botón principal **«✨ Haga clic aquí»** para iniciar la experiencia: permanece **deshabilitado** (atenuado, sin animación y con cursor bloqueado) hasta las `00:00` del 25 de diciembre; a partir de esa fecha/hora se habilita automáticamente (también se habilita al activar «Simular 00:00»).
+- Botón **«🕛 Simular 00:00»** visible antes del 25 de diciembre; desde las `00:00` del 25 y hasta acabar el año queda deshabilitado/oculto (ya es temporada navideña real).
+- Botón principal **«✨ Haga clic aquí»** para iniciar la experiencia: permanece **deshabilitado** (atenuado, sin animación y con cursor bloqueado) en la URL base, incluso en Navidad; solo se habilita al abrir un enlace personalizado con un nombre real en `?nombre=...` (ej. `?nombre=Riszart`; un `?nombre=` vacío no lo habilita), o al activar «Simular 00:00» en pruebas.
 
 ### 2. Película 3D cinematográfica
 Al pulsar el botón de inicio, los elementos de la pantalla inicial se **desintegran en partículas** (canvas 2D), comienza una salva de fuegos artificiales y entra la escena 3D a pantalla completa con cámara responsiva:
@@ -50,7 +50,7 @@ Al pulsar el botón de inicio, los elementos de la pantalla inicial se **desinte
 
 ### 5. Música y sonido (Tone.js)
 - Banda sonora polifónica generada en tiempo real: *Jingle Bells* + *We Wish You a Merry Christmas* con melodía, acordes, campanillas y reverberación.
-- Botón **🎵 Música** para activar/desactivar; se recuerda la preferencia y se reanuda tras el primer gesto del usuario si estaba activada.
+- Botón **🎵 Música** para activar/desactivar; **solo aparece cuando el botón «Haga clic aquí» está habilitado** (enlace con `?nombre=...` o simulación). Se recuerda la preferencia y se reanuda tras el primer gesto del usuario si estaba activada y el inicio está habilitado.
 - Efectos de sonido: notas mágicas, pops de fuegos artificiales y estallido de la estrella.
 
 ### 6. Efectos 2D globales (canvas `#fxCanvas`)
@@ -127,8 +127,6 @@ Abre `http://localhost:8080`.
 ### Parámetros de URL
 - `?nombre=María` — saluda automáticamente a esa persona.
 - `?mensaje=...` — muestra un mensaje personalizado en el regalo.
-- `?preview=1` — fuerza la visibilidad del botón «Simular 00:00» incluso en Navidad.
-
 Ejemplo: `http://localhost:8080/?nombre=María&mensaje=Que%20tengas%20una%20Navidad%20mágica`
 
 ### Compartir un saludo personalizado
