@@ -111,7 +111,7 @@ function spawnFireworkRocket(targetX, targetY, forcedShape = null) {
     const shape = forcedShape || shapes[Math.floor(Math.random() * shapes.length)];
     const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
 
-    const frames = 28 + Math.floor(Math.random() * 14);
+    const frames = 22 + Math.floor(Math.random() * 12);
     fireworkRockets.push({
         x: startX,
         y: startY,
@@ -128,12 +128,13 @@ function explodeFirework(rocket) {
     const { x, y, color, shape } = rocket;
     const secondColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
 
-    fireworkFlashes.push({ x, y, radius: 12, maxRadius: 95, color, alpha: 0.55 });
+    fireworkFlashes.push({ x, y, radius: 16, maxRadius: 190, color, alpha: 0.9 });
+    fireworkFlashes.push({ x, y, radius: 8, maxRadius: 95, color: '#ffffff', alpha: 0.75 });
     playFireworkPop();
 
     if (shape === 'heart') {
-        const total = fxCount(68);
-        const scale = 0.22 + Math.random() * 0.08;
+        const total = fxCount(110);
+        const scale = 0.28 + Math.random() * 0.10;
         for (let i = 0; i < total; i++) {
             const t = (i / total) * Math.PI * 2;
             const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -142,20 +143,20 @@ function explodeFirework(rocket) {
                 x, y,
                 vx: hx * scale,
                 vy: hy * scale,
-                size: 2.2 + Math.random() * 1.4,
+                size: 2.9 + Math.random() * 1.8,
                 color,
                 alpha: 1,
-                decay: 0.012 + Math.random() * 0.008,
+                decay: 0.010 + Math.random() * 0.007,
                 gravity: 0.028,
                 drag: 0.965,
                 twinkle: Math.random() > 0.4
             });
         }
     } else if (shape === 'doubleRing') {
-        const outerCount = fxCount(56);
-        const innerCount = fxCount(34);
-        const outerSpeed = 4.2 + Math.random() * 1.4;
-        const innerSpeed = 2.2 + Math.random() * 0.8;
+        const outerCount = fxCount(88);
+        const innerCount = fxCount(54);
+        const outerSpeed = 5.0 + Math.random() * 1.6;
+        const innerSpeed = 2.8 + Math.random() * 1.0;
 
         for (let i = 0; i < outerCount; i++) {
             const a = (i / outerCount) * Math.PI * 2;
@@ -163,10 +164,10 @@ function explodeFirework(rocket) {
                 x, y,
                 vx: Math.cos(a) * outerSpeed,
                 vy: Math.sin(a) * outerSpeed,
-                size: 2.2 + Math.random() * 1.2,
+                size: 2.8 + Math.random() * 1.6,
                 color,
                 alpha: 1,
-                decay: 0.013 + Math.random() * 0.008,
+                decay: 0.011 + Math.random() * 0.007,
                 gravity: 0.032,
                 drag: 0.97,
                 twinkle: true
@@ -178,28 +179,28 @@ function explodeFirework(rocket) {
                 x, y,
                 vx: Math.cos(a) * innerSpeed,
                 vy: Math.sin(a) * innerSpeed,
-                size: 2.0 + Math.random() * 1.0,
+                size: 2.5 + Math.random() * 1.3,
                 color: secondColor,
                 alpha: 1,
-                decay: 0.014 + Math.random() * 0.008,
+                decay: 0.012 + Math.random() * 0.007,
                 gravity: 0.025,
                 drag: 0.97,
                 twinkle: false
             });
         }
     } else if (shape === 'chrysanthemum') {
-        const count = fxCount(82);
+        const count = fxCount(130);
         for (let i = 0; i < count; i++) {
             const a = Math.random() * Math.PI * 2;
-            const speed = 1.2 + Math.random() * 5.2;
+            const speed = 1.5 + Math.random() * 6.2;
             fireworkParticles.push({
                 x, y,
                 vx: Math.cos(a) * speed,
                 vy: Math.sin(a) * speed,
-                size: 1.8 + Math.random() * 1.8,
+                size: 2.4 + Math.random() * 2.4,
                 color: i % 3 === 0 ? secondColor : color,
                 alpha: 1,
-                decay: 0.011 + Math.random() * 0.01,
+                decay: 0.010 + Math.random() * 0.009,
                 gravity: 0.042,
                 drag: 0.965,
                 twinkle: true
@@ -207,18 +208,18 @@ function explodeFirework(rocket) {
         }
     } else {
         // Círculo clásico brillante
-        const count = fxCount(58);
-        const speed = 3.4 + Math.random() * 1.8;
+        const count = fxCount(96);
+        const speed = 4.2 + Math.random() * 2.0;
         for (let i = 0; i < count; i++) {
             const a = (i / count) * Math.PI * 2;
             fireworkParticles.push({
                 x, y,
                 vx: Math.cos(a) * speed * (0.92 + Math.random() * 0.16),
                 vy: Math.sin(a) * speed * (0.92 + Math.random() * 0.16),
-                size: 2.0 + Math.random() * 1.5,
+                size: 2.6 + Math.random() * 2.0,
                 color,
                 alpha: 1,
-                decay: 0.013 + Math.random() * 0.009,
+                decay: 0.011 + Math.random() * 0.008,
                 gravity: 0.035,
                 drag: 0.968,
                 twinkle: Math.random() > 0.35
@@ -229,22 +230,41 @@ function explodeFirework(rocket) {
 
 function startFireworkShow(durationMs = 3400, onComplete = null) {
     stopFireworkShow();
-    // Salva inmediata
-    spawnFireworkRocket(fxCanvas.width * 0.28, fxCanvas.height * 0.25, 'heart');
-    spawnFireworkRocket(fxCanvas.width * 0.72, fxCanvas.height * 0.22, 'doubleRing');
+
+    // Limitar cohetes/partículas simultáneas para mantener fluidez con el espectáculo intenso
+    const launch = (x, y, shape = null) => {
+        if (fireworkRockets.length >= 30 || fireworkParticles.length >= 3000) return;
+        spawnFireworkRocket(x, y, shape);
+    };
+
+    // Salva inicial más notoria
+    launch(fxCanvas.width * 0.16, fxCanvas.height * 0.26, 'doubleRing');
+    launch(fxCanvas.width * 0.32, fxCanvas.height * 0.18, 'chrysanthemum');
+    launch(fxCanvas.width * 0.50, fxCanvas.height * 0.24, 'heart');
+    launch(fxCanvas.width * 0.68, fxCanvas.height * 0.17, 'circle');
+    launch(fxCanvas.width * 0.84, fxCanvas.height * 0.25, 'chrysanthemum');
 
     fireworkShowInterval = setInterval(() => {
-        spawnFireworkRocket();
-        if (Math.random() > 0.45) {
-            setTimeout(() => spawnFireworkRocket(), 180);
+        launch();
+        if (Math.random() > 0.35) {
+            setTimeout(() => launch(), 110);
         }
-    }, 520);
+        if (Math.random() > 0.65) {
+            setTimeout(() => launch(), 230);
+        }
+        if (Math.random() > 0.82) {
+            setTimeout(() => launch(), 330);
+        }
+    }, 260);
 
     fireworkShowTimeout = setTimeout(() => {
         if (fireworkShowInterval) {
             clearInterval(fireworkShowInterval);
             fireworkShowInterval = null;
         }
+        fireworkShowTimeout = null;
+        // Eliminar cohetes aún en vuelo para que NO suenen más explosiones cuando empiece el árbol
+        fireworkRockets.length = 0;
         if (typeof onComplete === 'function') onComplete();
     }, durationMs);
 }
@@ -258,6 +278,7 @@ function stopFireworkShow() {
         clearTimeout(fireworkShowTimeout);
         fireworkShowTimeout = null;
     }
+    fireworkRockets.length = 0;
 }
 
 // --- FLOR LUMINOSA AMARILLA -> IMPLOSIÓN EN PUNTO -> EXPLOSIÓN DE ESTRELLA ---
@@ -584,19 +605,19 @@ function animateFx(now) {
     for (let i = fireworkRockets.length - 1; i >= 0; i--) {
         const r = fireworkRockets[i];
         r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 9) r.trail.shift();
+        if (r.trail.length > 16) r.trail.shift();
 
         r.x += r.vx;
         r.y += r.vy;
 
-        // Estela luminosa
+        // Estela luminosa más gruesa y visible
         for (let j = 0; j < r.trail.length; j++) {
             const tp = r.trail[j];
             const ratio = (j + 1) / r.trail.length;
-            ctx.fillStyle = r.color;
-            ctx.globalAlpha = ratio * 0.65;
+            ctx.fillStyle = j % 2 === 0 ? '#ffffff' : r.color;
+            ctx.globalAlpha = ratio * 0.85;
             ctx.beginPath();
-            ctx.arc(tp.x, tp.y, Math.max(0.5, ratio * 2.5), 0, Math.PI * 2);
+            ctx.arc(tp.x, tp.y, Math.max(0.8, ratio * 3.6), 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.globalAlpha = 1;

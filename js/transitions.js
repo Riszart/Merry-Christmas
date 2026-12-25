@@ -1,9 +1,17 @@
 /* ==========================================================================
     7. TRANSICIONES ENTRE PANTALLA INICIAL, FUEGOS ARTIFICIALES Y PELÍCULA 3D
     ========================================================================== */
-startMovieBtn.addEventListener('click', () => {
+startMovieBtn.addEventListener('click', async () => {
+    if (startMovieBtn.disabled) return;
     startMovieBtn.disabled = true;
-    startChristmasMusic();
+
+    // Si venía sonando música (p. ej. al volver del reloj), pausarla durante los fuegos artificiales
+    if (typeof isMusicPlaying !== 'undefined' && isMusicPlaying) {
+        stopChristmasMusic();
+    }
+
+    // Preparar el audio (sin iniciar música) para los estruendos de los fuegos artificiales
+    await initAudio();
 
     const targets = Array.from(document.querySelectorAll('.disintegrate-target'));
     disintegrateElementsToParticles(targets);
@@ -15,8 +23,10 @@ startMovieBtn.addEventListener('click', () => {
         ease: 'power2.in',
         onComplete: () => {
             introScene.classList.add('hidden');
-            // Espectáculo de fuegos artificiales antes de que crezca el árbol
-            startFireworkShow(3300, () => {
+            // Fase 1: espectáculo de fuegos artificiales (~15 s) con sonido de explosiones
+            startFireworkShow(15000, async () => {
+                // Fase 2: terminaron los fuegos -> recién empieza la música y la película del árbol
+                await startChristmasMusic();
                 movieScene.classList.remove('hidden');
                 movieScene.classList.add('flex');
                 playTreeMovie();
@@ -28,7 +38,12 @@ startMovieBtn.addEventListener('click', () => {
 
 replayMovieBtn.addEventListener('click', () => {
     stopYellowStarBloom();
-    startFireworkShow(2000, () => {
+    if (typeof isMusicPlaying !== 'undefined' && isMusicPlaying) {
+        stopChristmasMusic();
+    }
+    // Fuegos artificiales y después música + árbol
+    startFireworkShow(2200, async () => {
+        await startChristmasMusic();
         playTreeMovie();
     });
 });
@@ -36,6 +51,9 @@ replayMovieBtn.addEventListener('click', () => {
 backToClockBtn.addEventListener('click', () => {
     stopFireworkShow();
     stopYellowStarBloom();
+    if (typeof isMusicPlaying !== 'undefined' && isMusicPlaying) {
+        stopChristmasMusic();
+    }
     if (movieTimeline) movieTimeline.kill();
 
     movieScene.classList.add('hidden');

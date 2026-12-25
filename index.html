@@ -73,15 +73,14 @@
     </div>
 
     <!-- Controles superiores discretos (Música y Simular 00:00) -->
-    <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between gap-2 pointer-events-none">
-        <button id="musicBtn" type="button" style="display: none;" aria-hidden="true" tabindex="-1"
+    <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between gap-2 pointer-events-none" style="display: none;">
+        <button id="musicBtn" type="button" aria-hidden="true" tabindex="-1"
                 class="pointer-events-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/65 hover:bg-slate-800/80 border border-white/15 text-xs sm:text-sm font-semibold text-amber-100 backdrop-blur-md shadow-lg min-h-[40px] transition cursor-pointer">
             <span id="musicIcon" aria-hidden="true">🎵</span>
             <span id="musicLabel">Música</span>
         </button>
 
         <button id="previewMidnightBtn" type="button"
-                style="display: none;"
                 class="pointer-events-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/65 hover:bg-slate-800/80 border border-amber-300/25 text-xs sm:text-sm font-medium text-amber-200 backdrop-blur-md shadow-lg min-h-[40px] transition cursor-pointer">
             <span aria-hidden="true">🕛</span>
             <span id="previewMidnightLabel" >Simular 00:00</span>

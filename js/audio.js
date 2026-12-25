@@ -14,6 +14,9 @@ let melodySynth = null;
 let chordSynth = null;
 let sleighBellSynth = null;
 let fxSynth = null;
+let explosionVoices = [];
+let explosionVoiceIndex = 0;
+const EXPLOSION_VOICE_COUNT = 4;
 
 // Popurrí de villancicos: Jingle Bells + We Wish You a Merry Christmas
 const christmasScore = [
@@ -123,6 +126,34 @@ async function initAudio() {
         }).connect(reverb);
         fxSynth.volume.value = -12;
 
+        // Voces de explosión tipo bomba: retumbo grave + estallido brillante + ruido de escombros
+        explosionVoices = [];
+        for (let i = 0; i < EXPLOSION_VOICE_COUNT; i++) {
+            const boom = new Tone.MembraneSynth({
+                pitchDecay: 0.12,
+                octaves: 6,
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.001, decay: 0.9, sustain: 0, release: 1.0 }
+            }).toDestination();
+            boom.volume.value = -2;
+
+            const crackFilter = new Tone.Filter({ type: 'lowpass', frequency: 7000, Q: 0.6 }).toDestination();
+            const crack = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: { attack: 0.001, decay: 0.22, sustain: 0, release: 0.18 }
+            }).connect(crackFilter);
+            crack.volume.value = -4;
+
+            const rumbleFilter = new Tone.Filter({ type: 'lowpass', frequency: 420, Q: 0.5 }).toDestination();
+            const rumble = new Tone.NoiseSynth({
+                noise: { type: 'brown' },
+                envelope: { attack: 0.004, decay: 0.65, sustain: 0, release: 0.5 }
+            }).connect(rumbleFilter);
+            rumble.volume.value = -3;
+
+            explosionVoices.push({ boom, crack, crackFilter, rumble });
+        }
+
         audioReady = true;
         return true;
     } catch (err) {
@@ -187,11 +218,26 @@ function playMagicNote(note = 'E5') {
 }
 
 function playFireworkPop() {
-    if (!audioReady || !fxSynth) return;
+    if (!audioReady || explosionVoices.length === 0) return;
     try {
-        const notes = ['C6', 'E6', 'G6', 'A5', 'D6'];
-        const n = notes[Math.floor(Math.random() * notes.length)];
-        fxSynth.triggerAttackRelease(n, '16n');
+        const voice = explosionVoices[explosionVoiceIndex % explosionVoices.length];
+        explosionVoiceIndex++;
+        const t = Tone.now();
+        const boomNotes = ['C1', 'D1', 'E1', 'G1', 'A1'];
+        const note = boomNotes[Math.floor(Math.random() * boomNotes.length)];
+
+        // Estallido seco inicial que barre de agudo a grave (como pólvora detonando)
+        voice.crackFilter.frequency.cancelScheduledValues(t);
+        voice.crackFilter.frequency.setValueAtTime(7500, t);
+        voice.crackFilter.frequency.exponentialRampToValueAtTime(280, t + 0.38);
+        voice.crack.triggerAttackRelease('8n', t, 1);
+
+        // Retumbo grave de la bomba
+        voice.boom.triggerAttackRelease(note, '2n', t, 1);
+
+        // Cola de escombros/eco
+        voice.rumble.triggerAttackRelease('4n', t, 0.95);
+        voice.rumble.triggerAttackRelease('8n', t + 0.09, 0.45);
     } catch (e) {}
 }
 

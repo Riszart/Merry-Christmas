@@ -18,7 +18,13 @@ Es **HTML, CSS y JavaScript puro** (sin frameworks, sin build obligatorio ni bac
 - Botón principal **«✨ Haga clic aquí»** para iniciar la experiencia: permanece **deshabilitado** (atenuado, sin animación y con cursor bloqueado) en la URL base, incluso en Navidad; solo se habilita al abrir un enlace personalizado con un nombre real en `?nombre=...` (ej. `?nombre=Riszart`; un `?nombre=` vacío no lo habilita), o al activar «Simular 00:00» en pruebas.
 
 ### 2. Película 3D cinematográfica
-Al pulsar el botón de inicio, los elementos de la pantalla inicial se **desintegran en partículas** (canvas 2D), comienza una salva de fuegos artificiales y entra la escena 3D a pantalla completa con cámara responsiva:
+Al cargar la página **no hay fuegos artificiales ni animación de la película**: toda la secuencia comienza únicamente cuando el usuario pulsa **«✨ Haga clic aquí»**.
+
+Secuencia al pulsar **«✨ Haga clic aquí»**:
+
+1. Los elementos de la pantalla inicial se **desintegran en partículas** (canvas 2D).
+2. Suena durante **~15 segundos** una salva intensa de **fuegos artificiales notorios** con **sonido de explosiones tipo bomba** (estallido blanco con barrido de frecuencia, retumbo grave de pólvora y cola de escombros/eco, con voces superpuestas en Tone.js).
+3. Al terminar los fuegos artificiales (y silenciarse sus explosiones), **recién empieza la música navideña** y arranca la película 3D a pantalla completa con cámara responsiva:
 
 1. **Semilla brillante**: cae y rebota en el centro del escenario nevado.
 2. **Crecimiento continuo del árbol**: copa de ramas verdes, tronco con textura de corteza, guirnalda, luces LED y esferas navideñas, con paneo cinematográfico de cámara.
@@ -51,7 +57,7 @@ Al pulsar el botón de inicio, los elementos de la pantalla inicial se **desinte
 ### 5. Música y sonido (Tone.js)
 - Banda sonora polifónica generada en tiempo real: *Jingle Bells* + *We Wish You a Merry Christmas* con melodía, acordes, campanillas y reverberación.
 - Botón **🎵 Música** para activar/desactivar; **solo aparece cuando el botón «Haga clic aquí» está habilitado** (enlace con `?nombre=...` o simulación). Se recuerda la preferencia y se reanuda tras el primer gesto del usuario si estaba activada y el inicio está habilitado.
-- Efectos de sonido: notas mágicas, pops de fuegos artificiales y estallido de la estrella.
+- Efectos de sonido: notas mágicas, explosiones de fuegos artificiales (voces con MembraneSynth + NoiseSynth blanco y marrón, filtro con barrido y capas de eco) y estallido de la estrella. Los fuegos artificiales de la introducción suenan sin música y, al terminar, esta comienza con la película del árbol.
 
 ### 6. Efectos 2D globales (canvas `#fxCanvas`)
 - Nieve, fuegos artificiales con física, partículas de desintegración, flor luminosa amarilla y chispas interactivas.

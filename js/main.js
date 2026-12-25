@@ -85,12 +85,14 @@ window.addEventListener('load', function () {
     setInterval(updateClock, 1000);
     requestAnimationFrame(animateFx);
 
-    // Salva inicial de fuegos artificiales de bienvenida al ingresar
-    startFireworkShow(prefersReducedMotion() ? 1500 : 3200);
+    // La secuencia de fuegos artificiales y la película del árbol solo comienzan
+    // cuando el usuario pulsa el botón «Haga clic aquí» (no al cargar la página).
 
     // Restaurar preferencia de música: los navegadores exigen un gesto del usuario para reproducir audio
     if (storageGet('navidad_music', '') === 'on') {
-        const resumeMusicOnGesture = async () => {
+        const resumeMusicOnGesture = async (e) => {
+            // No adelantar la música al pulsar el botón de inicio: primero van los fuegos artificiales
+            if (e && e.target && e.target.closest && e.target.closest('#startMovieBtn')) return;
             window.removeEventListener('pointerdown', resumeMusicOnGesture);
             window.removeEventListener('keydown', resumeMusicOnGesture);
             window.removeEventListener('touchstart', resumeMusicOnGesture);
