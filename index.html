@@ -4,19 +4,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>¡Feliz Navidad! — Experiencia Cinematográfica</title>
-    <!-- Tailwind CSS para diseño responsivo adaptable a móviles y escritorio -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="Tarjeta navideña interactiva con película 3D, reloj en vivo, música, dedicatoria personalizada y regalo sorpresa.">
+    <meta name="theme-color" content="#0b1326">
+    <meta name="author" content="Riszart Daryl">
+
+    <!-- Open Graph / Twitter para vista previa al compartir el enlace -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:title" content="¡Feliz Navidad! 🎄 Experiencia Cinematográfica">
+    <meta property="og:description" content="Descubre una sorpresa navideña en 3D con música, estrella mágica y regalo sorpresa.">
+    <meta property="og:image" content="https://feliz-navidad-riszart-daryl.netlify.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://feliz-navidad-riszart-daryl.netlify.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="¡Feliz Navidad! 🎄 Experiencia Cinematográfica">
+    <meta name="twitter:description" content="Descubre una sorpresa navideña en 3D con música, estrella mágica y regalo sorpresa.">
+    <meta name="twitter:image" content="https://feliz-navidad-riszart-daryl.netlify.app/og-image.png">
+
+    <!-- Favicon y PWA -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="manifest" href="manifest.json">
+
     <!-- GSAP: Framework profesional de animación cinematográfica -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"
+            integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt"
+            crossorigin="anonymous"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';this.removeAttribute('integrity');"></script>
     <!-- Three.js: Motor 3D WebGL para renderizado realista con luces, materiales y profundidad -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+            integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu"
+            crossorigin="anonymous"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';this.removeAttribute('integrity');"></script>
     <!-- Tone.js para banda sonora y efectos mágicos generados en tiempo real -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"
+            integrity="sha384-c6Uo4N9c3SOEigMVzP6IshUG1wQ5uMp3xeoQFiHWAQ86joWdgyajkvopySyKy/Z6"
+            crossorigin="anonymous"
+            onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js';this.removeAttribute('integrity');"></script>
     <!-- Fuentes festivas y cinematográficas -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Inter:wght@300;400;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
 
+    <!-- Tailwind CSS compilado localmente (utilidades usadas en la app) -->
+    <link rel="stylesheet" href="tailwind.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="min-h-[100dvh] w-full relative overflow-hidden select-none">
@@ -31,6 +62,12 @@
     <div id="lanternLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-30" aria-hidden="true"></div>
 
     <!-- Notificación flotante (sin alert ni confirm) -->
+    <!-- Aviso si alguna librería CDN no se pudo cargar -->
+    <div id="libWarning" role="alert"
+         class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl bg-red-950/95 border border-red-400/50 text-red-100 text-xs sm:text-sm text-center max-w-[92vw] shadow-2xl">
+        ⚠️ Algunos recursos externos no se pudieron cargar. Comprueba tu conexión y recarga la página.
+    </div>
+
     <div id="toast" role="status" aria-live="polite"
          class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 text-center max-w-[90vw]">
     </div>
@@ -46,7 +83,7 @@
         <button id="previewMidnightBtn" type="button"
                 class="pointer-events-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/65 hover:bg-slate-800/80 border border-amber-300/25 text-xs sm:text-sm font-medium text-amber-200 backdrop-blur-md shadow-lg min-h-[40px] transition cursor-pointer">
             <span aria-hidden="true">🕛</span>
-            <span id="previewMidnightLabel">Simular 00:00</span>
+            <span id="previewMidnightLabel" >Simular 00:00</span>
         </button>
     </header>
 
@@ -87,12 +124,13 @@
 
         <!-- Botón inferior "Haga clic aquí" -->
         <div class="disintegrate-target w-full flex flex-col items-center mt-6">
-            <button id="startMovieBtn" type="button"
+            <button id="startMovieBtn" type="button" disabled
+                    title="Disponible a partir del 25 de diciembre a las 00:00"
                     class="btn-magic px-8 py-4 rounded-full bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-2xl border border-yellow-100/60 min-h-[54px] cursor-pointer">
                 ✨ Haga clic aquí ✨
             </button>
             <p class="mt-2.5 text-[11px] sm:text-xs text-slate-300/75 text-center">
-                Descubre una sorpresa navideña en 3D
+                Descubre una sorpresa navideña desarrollado Riszart Daryl
             </p>
         </div>
     </main>
@@ -136,16 +174,16 @@
     <!-- ======================================================================
          MODAL INTERACTIVO (SOLO DEDICATORIA + URL COMPARTIBLE Y ABRIR REGALO)
          ====================================================================== -->
-    <div id="interactiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div id="interactiveModal" role="dialog" aria-modal="true" aria-labelledby="interactiveModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
         <div class="glass-panel relative w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[90dvh] overflow-y-auto">
             <button id="closeModalBtn" type="button" aria-label="Cerrar ventana"
                     class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-lg transition cursor-pointer">
                 ✕
             </button>
 
-            <h3 class="font-festive text-4xl text-amber-300 mb-1">Magia Navideña</h3>
+            <h3 id="interactiveModalTitle" class="font-festive text-4xl text-amber-300 mb-1">Magia Navideña</h3>
             <p class="text-xs sm:text-sm text-slate-300 mb-5">
-                Dedica este saludo con su enlace personalizado o abre tu regalo sorpresa de Navidad.
+                Abre tu regalo sorpresa de Navidad.
             </p>
 
             <!-- Personalizar nombre y generar enlace compartible (?nombre=...) -->
@@ -162,21 +200,33 @@
                     </button>
                 </div>
 
+                <!-- Mensaje personalizado opcional que viaja en la URL (?mensaje=...) -->
+                <label for="messageInput" class="block text-xs font-semibold uppercase tracking-wider text-amber-200/90 mt-4 mb-1.5">
+                    Mensaje personalizado (opcional):
+                </label>
+                <input id="messageInput" type="text" maxlength="140" placeholder="Ej. Que tengas una Navidad mágica..."
+                       class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+
                 <!-- Caja con URL personalizada lista para copiar y enviar -->
                 <div id="shareUrlBox" class="hidden mt-3 p-3 rounded-2xl bg-slate-900/75 border border-amber-300/30">
                     <p class="text-[11px] text-amber-200/90 font-semibold mb-1.5">
                         🔗 Enlace personalizado para compartir:
                     </p>
-                    <div class="flex gap-2 items-center">
+                    <div class="flex flex-wrap gap-2 items-center">
                         <input id="shareUrlInput" type="text" readonly
-                               class="flex-1 px-2.5 py-2 rounded-lg bg-slate-950/90 border border-white/15 text-[11px] sm:text-xs text-sky-200 font-mono focus:outline-none select-all">
+                                style="display: none;"
+                               class="flex-1 min-w-[180px] px-2.5 py-2 rounded-lg bg-slate-950/90 border border-white/15 text-[11px] sm:text-xs text-sky-200 font-mono focus:outline-none select-all">
                         <button id="copyShareUrlBtn" type="button"
                                 class="px-3 py-2 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs whitespace-nowrap transition cursor-pointer">
-                            📋 Copiar
+                            📋 Copiar enlace
+                        </button>
+                        <button id="shareUrlBtn" type="button"
+                                class="hidden px-3 py-2 rounded-lg bg-green-500 hover:bg-green-400 text-slate-950 font-bold text-xs whitespace-nowrap transition cursor-pointer">
+                            📤 Compartir
                         </button>
                     </div>
                     <p class="text-[10px] text-slate-400 mt-1.5 leading-snug">
-                        Al abrir este enlace, la página saludará automáticamente a esa persona con su nombre.
+                        Al abrir este enlace, la página saludará automáticamente a esa persona con su nombre y mensaje.
                     </p>
                 </div>
             </div>
@@ -194,7 +244,7 @@
     <!-- ======================================================================
          RECUADRO NAVIDEÑO SUPERPUESTO AL ABRIR EL REGALO (LUCES, ESFERAS Y FUEGOS ARTIFICIALES)
          ====================================================================== -->
-    <div id="giftCelebrationOverlay" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-sm overflow-hidden">
+    <div id="giftCelebrationOverlay" role="dialog" aria-modal="true" aria-labelledby="giftCardTitle" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-sm overflow-hidden">
         <!-- Tira de luces navideñas superior -->
         <div id="giftLightsTop" class="fixed top-0 left-0 right-0 z-[59] flex items-start justify-around px-2 pointer-events-none"></div>
         <!-- Tira de luces navideñas inferior -->
@@ -244,6 +294,10 @@
                         class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg min-h-[42px] transition cursor-pointer">
                     🎆 Otro Mensaje
                 </button>
+                <button id="downloadGiftBtn" type="button"
+                        class="px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg min-h-[42px] transition cursor-pointer">
+                    🖼️ Descargar Tarjeta
+                </button>
                 <button id="closeGiftCardBtn" type="button"
                         class="px-5 py-2.5 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-amber-200/35 text-amber-100 font-semibold text-xs sm:text-sm shadow-lg min-h-[42px] transition cursor-pointer">
                     ✕ Cerrar Regalo
@@ -251,7 +305,16 @@
             </div>
         </div>
     </div>
-    <script src="script.js"></script>
+    <!-- Módulos de la aplicación (scripts clásicos en orden de dependencia) -->
+    <script src="js/utils.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/fx.js"></script>
+    <script src="js/clock.js"></script>
+    <script src="js/scene3d.js"></script>
+    <script src="js/movie.js"></script>
+    <script src="js/transitions.js"></script>
+    <script src="js/gift.js"></script>
+    <script src="js/main.js"></script>
 
 
 </body>
