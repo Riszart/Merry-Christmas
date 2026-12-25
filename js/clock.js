@@ -26,7 +26,7 @@ function updateClock() {
     // Durante la temporada (25 al 31 de diciembre) queda deshabilitado/oculto hasta acabar el año.
     if (previewMidnightBtn) {
         const showPreview = !isChristmasSeason;
-        previewMidnightBtn.style.display = showPreview ? '' : 'none';
+        // previewMidnightBtn.style.display = showPreview ? '' : 'none';
         previewMidnightBtn.disabled = !showPreview;
         if (!showPreview && simulateMidnight) {
             simulateMidnight = false;
@@ -48,7 +48,7 @@ function updateClock() {
 
     // El botón de música solo aparece cuando el botón de inicio está habilitado
     if (typeof musicBtn !== 'undefined' && musicBtn) {
-        musicBtn.style.display = movieUnlocked ? '' : 'none';
+        // musicBtn.style.display = movieUnlocked ? '' : 'none';
         musicBtn.setAttribute('aria-hidden', movieUnlocked ? 'false' : 'true');
         musicBtn.tabIndex = movieUnlocked ? 0 : -1;
     }
